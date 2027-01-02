@@ -1,0 +1,496 @@
+---
+title: "Osteoarthritis pain treatments: time-course model-based network meta-analysis of WOMAC pain (Pedder 2019)"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Osteoarthritis pain treatments: time-course model-based network meta-analysis of WOMAC pain (Pedder 2019)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7.5, fig.height = 4.5)
+library(nlmixr2lib)
+library(rxode2)
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+# Model and source
+
+Pedder H, Dias S, Bennetts M, Boucher M, Welton NJ. *Modelling time-course
+relationships with multiple treatments: Model-based network meta-analysis for
+continuous summary outcomes.* Res Synth Methods. 2019;10(2):267-286.
+[doi:10.1002/jrsm.1351](https://doi.org/10.1002/jrsm.1351) (PMC6563489, open
+access, CC BY).
+
+The paper proposes time-course model-based network meta-analysis (MBNMA): a
+time-course function is fitted to study-arm summary means, and the treatment
+effects on its parameters are modelled as *relative* effects within each trial,
+as in a network meta-analysis, so that randomisation is preserved. The method is
+illustrated on 23 randomized placebo-controlled trials in osteoarthritis that
+report the Western Ontario and McMaster Universities Arthritis Index (WOMAC)
+pain subscale with last observation carried forward. The network has 29
+treatments: placebo and 28 agent-dose combinations of ten drugs. The published
+dataset (OsteoarthritisData.csv) is on the 0-10 normalised WOMAC pain scale.
+
+Of the time-course functions compared (linear, exponential, piecewise linear and
+five Emax variants; Table 1), the authors selected **Emax model 4**, fitted in
+JAGS with a univariate normal likelihood:
+
+$$
+\theta_{i,k,m} = E_{0,i,k} + \frac{E_{\max,i,k}\, s_{i,m}}{ET_{50,i,k} + s_{i,m}},
+\qquad
+E_{\max,i,k} = \mu_{1,i} + d_{1,t_{i,k}} - d_{1,t_{i,1}},
+$$
+
+$$
+\log ET_{50,i,k} = \mu_{2,i} + d_{2,t_{i,k}} - d_{2,t_{i,1}},
+\qquad
+d_{2,k} = m_{ET50}\ (k \neq \text{placebo}),
+\qquad
+\mu_{2,i} \sim N(m_\mu, \sigma_\mu^2),
+$$
+
+with $y_{i,k,m} \sim N(\theta_{i,k,m}, se_{i,k,m}^2)$. Every active treatment has
+its own fixed relative effect on Emax ($d_{1,k}$, with placebo as reference), all
+active treatments share one relative effect on log ET50 ($m_{ET50}$), and the
+placebo log ET50 is exchangeable across trials with between-study SD
+$\sigma_\mu = 0.64$. The baseline $E_0$ and the placebo Emax $\mu_{1,i}$ are
+unconstrained study nuisance parameters.
+
+```{r load-model}
+mod_name <- "Pedder_2019_osteoarthritis_womacpain_mbma"
+mod <- rxode2::rxode2(readModelDb(mod_name))
+```
+
+## How the library model encodes it
+
+* **Placebo reference curve.** Because $E_0$ and the placebo Emax are nuisance
+  parameters, the fit gives no typical value for them. For its predictions the
+  paper draws a placebo reference curve "calculated from the data" (red line of
+  Figure 4 and of every Figure S2 panel). The model's `e0`, `emax` and `let50`
+  reproduce that curve. To simulate a particular trial, set `e0` (and, if known,
+  `emax`) to that trial's values.
+* **Treatment.** Each of the ten agents has a daily-dose column
+  (`DOSE_<AGENT>_MGD`), plus `TRT_LUMIRACOXIB_DOSENR` for the lumiracoxib arm
+  whose dose was not reported. Only the studied doses carry an effect: the
+  network treats each agent-dose combination as its own treatment and has no
+  dose-response function. An unstudied dose, or two active agents on one arm,
+  makes the output `NaN` instead of silently returning the placebo response.
+* **Between-study variability.** `eta_study_let50` is the trial-level deviation
+  of the placebo log ET50 ($\mu_{2,i} - m_\mu$). It is shared by every arm of a
+  trial, so when simulating several arms of one trial give them the same value
+  (see the simulation section below).
+* **Residual.** The residual SD of an arm mean is its observed standard error,
+  `SE_ARM` (with `addSd` held at 1).
+
+# Population
+
+```{r population}
+str(mod$population)
+```
+
+23 trials and 19,372 randomized patients (the sum of the baseline arm sizes in
+the published dataset), each trial with a placebo arm. Studies report a median
+of 3.5 follow-up times (range 2-7) up to 24 weeks, 341 arm-mean observations in
+all. Standard deviations were missing for 269 of 345 observations and were
+imputed; the authors present the example to illustrate the method, not to give
+clinically useful treatment estimates (Methods, "Illustrative example").
+
+# Source trace
+
+The paper prints no table of parameter estimates. Every value below was read
+from a figure of the paper or its supplement, as set out in the right-hand
+column.
+
+| Item | Value | Source location |
+|---|---|---|
+| Structure: Emax in time, relative effects | -- | Methods Eq. 4, Eqs. 7-8; JAGS code for Emax model 4 (Data S4) |
+| Common active effect on log ET50 | -- | Methods Eq. 11; JAGS `d.ET50[k] <- m.ET50` |
+| Exchangeable placebo log ET50 | -- | Methods Eq. 12; JAGS `mu.ET50[i] ~ dnorm(m.mu, tau.mu)` |
+| Residual SD = observed SE | -- | JAGS `y ~ dnorm(theta, prec); prec <- pow(se, -2)` |
+| `e0` | 5.83 | Figure S2 red placebo curve, least-squares back-solve |
+| `emax` (placebo reference) | -1.70 | Figure S2 red placebo curve, least-squares back-solve |
+| `let50` (placebo reference) | log(1.20 week) | Figure S2 red placebo curve, least-squares back-solve |
+| `cov_active_et50` ($m_{ET50}$) | -0.66 | Posterior density of `m.ET50`, final-model convergence diagnostics (Data S1, p. 16); mean -0.667 |
+| `cov_<agent>_<dose>_emax` ($d_{1,k}$), 28 values | see below | Figure S1, univariate-likelihood points |
+| `eta_study_let50` (variance) | 0.64^2 | Table 1 and Table 2, Emax model 4 'SD = 0.64 (0.39, 1.15)' |
+| `addSd` | 1 (held) | JAGS likelihood uses the observed SE |
+
+```{r emax-effects}
+emax_effects <- tibble::tribble(
+  ~treatment, ~parameter, ~univariate, ~compound_symmetry, ~ar1,
+  "celecoxib_100", "cov_celecoxib_100_emax", -0.33, -0.34, -0.35,
+  "celecoxib_200", "cov_celecoxib_200_emax", -0.58, -0.58, -0.60,
+  "celecoxib_400", "cov_celecoxib_400_emax", -0.77, -0.77, -0.80,
+  "duloxetine_90", "cov_duloxetine_90_emax", -0.47, -0.48, -0.48,
+  "etoricoxib_5", "cov_etoricoxib_5_emax", -0.70, -0.69, -0.52,
+  "etoricoxib_10", "cov_etoricoxib_10_emax", -0.79, -0.77, -0.74,
+  "etoricoxib_30", "cov_etoricoxib_30_emax", -1.45, -1.44, -1.45,
+  "etoricoxib_60", "cov_etoricoxib_60_emax", -2.28, -2.27, -2.37,
+  "etoricoxib_90", "cov_etoricoxib_90_emax", -2.04, -2.04, -2.17,
+  "lumiracoxib_100", "cov_lumiracoxib_100_emax", -0.61, -0.61, -0.63,
+  "lumiracoxib_200", "cov_lumiracoxib_200_emax", -0.56, -0.57, -0.59,
+  "lumiracoxib_400", "cov_lumiracoxib_400_emax", -0.61, -0.61, -0.64,
+  "lumiracoxib_nr", "cov_lumiracoxib_dosenr_emax", -0.69, -0.70, -0.72,
+  "naproxcinod_250", "cov_naproxcinod_250_emax", 0.22, 0.22, 0.25,
+  "naproxcinod_750", "cov_naproxcinod_750_emax", -0.72, -0.73, -0.74,
+  "naproxcinod_1500", "cov_naproxcinod_1500_emax", -1.01, -1.01, -1.03,
+  "naproxen_1000", "cov_naproxen_1000_emax", -0.84, -0.85, -0.87,
+  "oxycodone_44", "cov_oxycodone_44_emax", -1.33, -1.33, -1.33,
+  "rofecoxib_12", "cov_rofecoxib_12_emax", -0.62, -0.63, -0.68,
+  "rofecoxib_25", "cov_rofecoxib_25_emax", -1.07, -1.08, -1.14,
+  "rofecoxib_125", "cov_rofecoxib_125_emax", -1.76, -1.77, -1.84,
+  "tramadol_100", "cov_tramadol_100_emax", -0.18, -0.19, -0.08,
+  "tramadol_200", "cov_tramadol_200_emax", -0.33, -0.34, -0.30,
+  "tramadol_300", "cov_tramadol_300_emax", -0.61, -0.62, -0.57,
+  "tramadol_400", "cov_tramadol_400_emax", -0.53, -0.54, -0.44,
+  "valdecoxib_5", "cov_valdecoxib_5_emax", -0.56, -0.56, -0.57,
+  "valdecoxib_10", "cov_valdecoxib_10_emax", -0.61, -0.61, -0.67,
+  "valdecoxib_20", "cov_valdecoxib_20_emax", -0.66, -0.66, -0.69
+)
+
+# The packaged model carries the univariate-likelihood column.
+ini_df <- as.data.frame(mod$iniDf)
+packaged <- setNames(ini_df$est, ini_df$name)[emax_effects$parameter]
+stopifnot(!anyNA(packaged), all(abs(packaged - emax_effects$univariate) < 1e-12))
+
+emax_effects |>
+  dplyr::select(-parameter) |>
+  dplyr::rename(
+    "Treatment (mg/day)" = treatment,
+    "Univariate (packaged)" = univariate,
+    "Multivariate, compound symmetry" = compound_symmetry,
+    "Multivariate, AR(1)" = ar1
+  ) |>
+  knitr::kable(caption = "Relative effects on Emax versus placebo, digitised from Figure S1 (WOMAC points, 0-10 scale; negative = more pain reduction).")
+```
+
+The two multivariate-likelihood columns (Table 2) are given for comparison only;
+their placebo reference curves and ET50 effects are not reported, so they are
+not packaged.
+
+# Simulation helpers
+
+```{r helpers}
+dose_cols <- c(
+  celecoxib = "DOSE_CELECOXIB_MGD", duloxetine = "DOSE_DULOXETINE_MGD",
+  etoricoxib = "DOSE_ETORICOXIB_MGD", lumiracoxib = "DOSE_LUMIRACOXIB_MGD",
+  naproxcinod = "DOSE_NAPROXCINOD_MGD", naproxen = "DOSE_NAPROXEN_MGD",
+  oxycodone = "DOSE_OXYCODONE_MGD", rofecoxib = "DOSE_ROFECOXIB_MGD",
+  tramadol = "DOSE_TRAMADOL_MGD", valdecoxib = "DOSE_VALDECOXIB_MGD"
+)
+
+# One row per observation time for each arm; `treatment` is "placebo" or
+# "<agent>_<dose>" (with "lumiracoxib_nr" for the arm of unreported dose).
+arm_events <- function(treatment, times, id_offset = 0L) {
+  ev <- expand.grid(arm = seq_along(treatment), time = times)
+  ev$id <- ev$arm + id_offset
+  ev$treatment <- treatment[ev$arm]
+  ev$evid <- 0L
+  ev$SE_ARM <- 0.14 # median standard error in the published dataset
+  for (cc in dose_cols) ev[[cc]] <- 0
+  ev$TRT_LUMIRACOXIB_DOSENR <- 0
+  agent <- sub("_.*$", "", ev$treatment)
+  level <- sub("^[a-z]+_", "", ev$treatment)
+  is_nr <- ev$treatment == "lumiracoxib_nr"
+  ev$TRT_LUMIRACOXIB_DOSENR[is_nr] <- 1
+  dosed <- ev$treatment != "placebo" & !is_nr
+  for (i in which(dosed)) {
+    ev[[dose_cols[[agent[i]]]]][i] <- as.numeric(level[i])
+  }
+  ev[ev$treatment == "rofecoxib_12", "DOSE_ROFECOXIB_MGD"] <- 12.5
+  ev <- ev[order(ev$id, ev$time), ]
+  ev$arm <- NULL
+  ev
+}
+```
+
+# Validation 1: Figure S2 (and Figure 4) predicted time courses
+
+Figure S2 shows, for each of the 28 active treatments, the posterior median of
+the predicted WOMAC pain over 24 weeks (blue) beside the placebo reference (red).
+Those curves were digitised at weeks 1-24; the values at weeks 1, 2, 4, 8, 12
+and 24 are below. The typical-value model reproduces them using the Figure S1
+Emax effects, the `m.ET50` posterior and the placebo reference, with no value
+fitted to the blue curves. This checks every treatment effect, the common ET50
+effect and the structure at once.
+
+```{r figure-s2-data}
+fig_s2_placebo <- tibble::tibble(
+  time = c(1, 2, 4, 8, 12, 24),
+  womacpain = c(5.06, 4.78, 4.52, 4.36, 4.29, 4.22)
+)
+fig_s2_active <- tibble::tribble(
+  ~treatment, ~w1, ~w2, ~w4, ~w8, ~w12, ~w24,
+  "celecoxib_100", 4.60, 4.30, 4.08, 3.95, 3.91, 3.86,
+  "celecoxib_200", 4.44, 4.12, 3.87, 3.73, 3.67, 3.61,
+  "celecoxib_400", 4.33, 3.96, 3.70, 3.55, 3.49, 3.43,
+  "duloxetine_90", 4.53, 4.19, 3.96, 3.81, 3.77, 3.71,
+  "etoricoxib_5", 4.38, 4.02, 3.77, 3.61, 3.56, 3.50,
+  "etoricoxib_10", 4.34, 3.96, 3.69, 3.54, 3.48, 3.42,
+  "etoricoxib_30", 3.96, 3.47, 3.12, 2.93, 2.85, 2.77,
+  "etoricoxib_60", 3.50, 2.85, 2.42, 2.16, 2.07, 1.97,
+  "etoricoxib_90", 3.60, 3.03, 2.61, 2.38, 2.29, 2.20,
+  "lumiracoxib_100", 4.45, 4.10, 3.85, 3.70, 3.64, 3.58,
+  "lumiracoxib_200", 4.45, 4.12, 3.88, 3.74, 3.68, 3.64,
+  "lumiracoxib_400", 4.45, 4.09, 3.84, 3.69, 3.64, 3.58,
+  "lumiracoxib_nr", 4.39, 4.03, 3.77, 3.63, 3.57, 3.50,
+  "naproxcinod_250", 4.92, 4.71, 4.56, 4.47, 4.42, 4.39,
+  "naproxcinod_750", 4.38, 4.01, 3.74, 3.59, 3.53, 3.47,
+  "naproxcinod_1500", 4.23, 3.80, 3.50, 3.34, 3.26, 3.20,
+  "naproxen_1000", 4.29, 3.92, 3.64, 3.48, 3.42, 3.36,
+  "oxycodone_44", 4.04, 3.56, 3.23, 3.03, 2.96, 2.88,
+  "rofecoxib_12", 4.44, 4.08, 3.82, 3.68, 3.62, 3.56,
+  "rofecoxib_25", 4.17, 3.75, 3.45, 3.27, 3.20, 3.13,
+  "rofecoxib_125", 3.75, 3.23, 2.85, 2.63, 2.55, 2.47,
+  "tramadol_100", 4.69, 4.42, 4.20, 4.08, 4.04, 3.99,
+  "tramadol_200", 4.59, 4.29, 4.07, 3.94, 3.90, 3.85,
+  "tramadol_300", 4.45, 4.09, 3.84, 3.69, 3.64, 3.58,
+  "tramadol_400", 4.47, 4.14, 3.91, 3.76, 3.71, 3.66,
+  "valdecoxib_5", 4.47, 4.12, 3.88, 3.74, 3.68, 3.64,
+  "valdecoxib_10", 4.45, 4.09, 3.84, 3.70, 3.64, 3.58,
+  "valdecoxib_20", 4.39, 4.04, 3.79, 3.64, 3.59, 3.53
+) |>
+  tidyr::pivot_longer(-treatment, names_to = "week", values_to = "published") |>
+  dplyr::mutate(time = as.numeric(sub("w", "", week)))
+```
+
+```{r figure-s2-check}
+treatments <- c("placebo", emax_effects$treatment)
+ev_typ <- arm_events(treatments, times = c(0, 1, 2, 4, 8, 12, 24))
+typ <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_typ, returnType = "data.frame")
+stopifnot(!anyNA(typ$womacpain))
+typ$treatment <- ev_typ$treatment
+
+placebo_chk <- typ |>
+  dplyr::filter(treatment == "placebo", time > 0) |>
+  dplyr::inner_join(fig_s2_placebo, by = "time", suffix = c("_model", "_published"))
+active_chk <- typ |>
+  dplyr::filter(treatment != "placebo") |>
+  dplyr::inner_join(fig_s2_active, by = c("treatment", "time")) |>
+  dplyr::mutate(diff = womacpain - published)
+
+# Both sides are deterministic, so the bounds below are fixed numbers, not
+# cohort extremes. The placebo curve is reproduced within reading precision.
+# The active curves differ most at week 1, where the curve is steepest and
+# the ET50 posterior median read from a low-resolution density plot matters
+# most; from week 4 on they agree within 0.05 points.
+stopifnot(
+  max(abs(placebo_chk$womacpain_model - placebo_chk$womacpain_published)) < 0.02,
+  abs(median(active_chk$diff)) < 0.02,
+  max(abs(active_chk$diff)) < 0.15,
+  max(abs(active_chk$diff[active_chk$time >= 4])) < 0.05
+)
+active_chk |>
+  dplyr::group_by(time) |>
+  dplyr::summarise(
+    median_diff = median(diff),
+    max_abs_diff = max(abs(diff)),
+    .groups = "drop"
+  ) |>
+  dplyr::rename(
+    "Week" = time,
+    "Median (model - Figure S2)" = median_diff,
+    "Max |model - Figure S2|" = max_abs_diff
+  ) |>
+  knitr::kable(digits = 3, caption = "Typical-value model versus the 28 digitised Figure S2 curves (WOMAC points).")
+```
+
+```{r figure-4, fig.height = 5}
+fig4 <- c("celecoxib_200", "duloxetine_90", "lumiracoxib_nr", "naproxen_1000")
+ev_fine <- arm_events(c("placebo", fig4), times = seq(0, 24, by = 0.25))
+fine <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_fine, returnType = "data.frame")
+stopifnot(!anyNA(fine$womacpain))
+fine$treatment <- ev_fine$treatment
+plot_df <- dplyr::bind_rows(lapply(fig4, function(tr) {
+  dplyr::bind_rows(
+    dplyr::mutate(dplyr::filter(fine, treatment == tr), curve = "treatment"),
+    dplyr::mutate(dplyr::filter(fine, treatment == "placebo"), curve = "placebo reference")
+  ) |>
+    dplyr::mutate(panel = tr)
+}))
+pts <- fig_s2_active |>
+  dplyr::filter(treatment %in% fig4) |>
+  dplyr::rename(panel = treatment)
+ggplot(plot_df, aes(time, womacpain, colour = curve)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(data = pts, aes(time, published), inherit.aes = FALSE, shape = 1) +
+  facet_wrap(~panel) +
+  scale_colour_manual(values = c(treatment = "steelblue", `placebo reference` = "firebrick")) +
+  labs(
+    x = "Time (weeks)", y = "WOMAC pain (0-10)", colour = NULL,
+    caption = "Replicates Figure 4 of Pedder 2019. Open circles: Figure S2 posterior medians (digitised)."
+  ) +
+  theme_bw()
+```
+
+# Validation 2: ET50 values stated in the text
+
+The Discussion states that the estimated ET50 is "approximately 0.6 weeks"; with
+the common active effect the active-treatment ET50 is 1.20 x exp(-0.66) weeks.
+
+```{r et50}
+p <- setNames(ini_df$est, ini_df$name)
+et50_placebo <- exp(p[["let50"]])
+et50_active <- exp(p[["let50"]] + p[["cov_active_et50"]])
+c(placebo = et50_placebo, active = et50_active)
+stopifnot(abs(et50_active - 0.6) < 0.05)
+```
+
+# Validation 3: Table 3 rankings
+
+Table 3 gives the median posterior rank of each treatment for Emax (1 = best).
+Ranking the packaged point estimates gives the same order up to ties among
+treatments whose effects are within a few hundredths of a point. Because all
+active treatments share one ET50, the ranking by area under the 24-week curve is
+identical to the ranking by Emax, as Table 3 states.
+
+```{r table-3}
+table3 <- tibble::tribble(
+  ~treatment, ~median_rank,
+  "etoricoxib_60", 1, "etoricoxib_90", 2, "rofecoxib_125", 3,
+  "etoricoxib_30", 4, "oxycodone_44", 5, "rofecoxib_25", 6,
+  "naproxcinod_1500", 7, "naproxen_1000", 10, "celecoxib_400", 11,
+  "etoricoxib_10", 12, "naproxcinod_750", 13, "etoricoxib_5", 14,
+  "lumiracoxib_nr", 14, "valdecoxib_20", 15, "rofecoxib_12", 16,
+  "lumiracoxib_100", 17, "lumiracoxib_400", 17, "tramadol_300", 17,
+  "valdecoxib_10", 17, "celecoxib_200", 18, "lumiracoxib_200", 19,
+  "valdecoxib_5", 19, "tramadol_400", 20, "duloxetine_90", 22,
+  "celecoxib_100", 25, "tramadol_200", 25, "tramadol_100", 27,
+  "placebo", 28, "naproxcinod_250", 29
+)
+
+ev_auc <- arm_events(treatments, times = seq(0, 24, by = 0.25))
+auc_sim <- rxode2::rxSolve(rxode2::zeroRe(mod), ev_auc, returnType = "data.frame")
+stopifnot(!anyNA(auc_sim$womacpain))
+auc_sim$treatment <- ev_auc$treatment
+auc <- auc_sim |>
+  dplyr::group_by(treatment) |>
+  dplyr::summarise(
+    auc = sum(diff(time) * (head(womacpain, -1) + tail(womacpain, -1)) / 2),
+    .groups = "drop"
+  )
+ranks <- tibble::tibble(
+  treatment = treatments,
+  emax_effect = c(0, emax_effects$univariate)
+) |>
+  dplyr::left_join(auc, by = "treatment") |>
+  dplyr::left_join(table3, by = "treatment") |>
+  dplyr::mutate(
+    rank_emax = rank(emax_effect),
+    rank_auc = rank(auc)
+  )
+rho <- cor(ranks$rank_emax, ranks$median_rank, method = "spearman")
+stopifnot(
+  identical(order(ranks$emax_effect), order(ranks$auc)),
+  rho > 0.98
+)
+rho
+```
+
+# Simulation: between-study variability in onset
+
+The only random effect is the trial-level placebo log ET50 (SD 0.64), shared
+by both arms of a trial. 200 virtual two-arm trials of etoricoxib 60 mg/day
+versus placebo are simulated: each trial draws one `eta_study_let50`, and both of
+its arms are solved with that value.
+
+```{r vpc, fig.height = 4}
+n_trials <- 200 # library cap of 200 per arm
+rxode2::rxSetSeed(20190529)
+set.seed(20190529)
+eta_trial <- rnorm(n_trials, 0, 0.64)
+times <- c(0, 0.5, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24)
+ev_pbo <- arm_events(rep("placebo", n_trials), times)
+ev_eto <- arm_events(rep("etoricoxib_60", n_trials), times, id_offset = n_trials)
+ev_vpc <- dplyr::bind_rows(ev_pbo, ev_eto)
+sim <- rxode2::rxSolve(
+  rxode2::zeroRe(mod), ev_vpc,
+  params = data.frame(eta_study_let50 = c(eta_trial, eta_trial)),
+  returnType = "data.frame"
+)
+stopifnot(!anyNA(sim$womacpain))
+sim$treatment <- ev_vpc$treatment
+sim$trial <- ((sim$id - 1) %% n_trials) + 1
+
+vpc <- sim |>
+  dplyr::group_by(treatment, time) |>
+  dplyr::summarise(
+    q05 = quantile(womacpain, 0.05),
+    q50 = median(womacpain),
+    q95 = quantile(womacpain, 0.95),
+    .groups = "drop"
+  )
+ggplot(vpc, aes(time, q50, colour = treatment, fill = treatment)) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), alpha = 0.2, colour = NA) +
+  geom_line() +
+  labs(
+    x = "Time (weeks)", y = "WOMAC pain (0-10)",
+    caption = "Median and 90% interval across 200 virtual trials (between-study ET50 variability only)."
+  ) +
+  theme_bw()
+
+# Within-trial difference at week 24: Emax effect scaled by the two ET50s.
+delta24 <- sim |>
+  dplyr::filter(time == 24) |>
+  dplyr::select(trial, treatment, womacpain) |>
+  tidyr::pivot_wider(names_from = treatment, values_from = womacpain) |>
+  dplyr::mutate(delta = etoricoxib_60 - placebo)
+stopifnot(abs(median(delta24$delta) - (-2.28)) < 0.15)
+summary(delta24$delta)
+```
+
+# PKNCA not applicable
+
+The model has no drug concentration and no dose events: treatment enters as a
+study-arm attribute and the output is an arm-mean symptom score. There is
+nothing for non-compartmental analysis to measure; the validation above instead
+reproduces the paper's prediction figures, the ET50 stated in the text and the
+Table 3 rankings.
+
+# Assumptions and deviations
+
+* **No parameter table.** The paper reports model-fit statistics (Tables 1-2)
+  and ranks (Table 3) but no point estimates for the time-course parameters.
+  The 28 relative Emax effects were digitised from the univariate-likelihood
+  points of Figure S1 (3500 x 3500 px supplementary image, about 0.0024 points
+  per pixel; the placebo reference point reads -0.001). Values are rounded to
+  two decimals.
+* **Common ET50 effect from a posterior density.** `m.ET50` was read as the
+  mean of its posterior density in the final-model convergence diagnostics
+  (Data S1, p. 16): mean -0.667, median -0.664. A least-squares fit of the
+  one common ET50 effect to all 28 Figure S2 curves gives -0.614 instead; the
+  packaged -0.66 keeps the parameter's own posterior, and Validation 1 shows both
+  reproduce Figure S2 from week 4 on.
+* **Placebo reference curve.** E0 and the placebo Emax are study-specific
+  nuisance parameters in the fit. The packaged `e0`, `emax` and `let50` are a
+  least-squares fit (residual SD 0.004 points) to the red placebo curve digitised
+  at weeks 1-24 in all 28 Figure S2 panels, which is the curve the paper uses
+  for every prediction. Its ET50 (1.20 weeks) differs from the fitting model's
+  exchangeable placebo mean `m.mu` (posterior mean -0.14, i.e. 0.87 weeks, read
+  from Data S1, p. 17), because the paper computed the reference curve from the
+  placebo data separately; the paper does not describe how. The packaged values
+  reproduce the paper's predictions; `eta_study_let50` (SD 0.64, printed) is the
+  between-trial spread about the placebo log ET50.
+* **Baseline.** E0 is arm-specific in the fit. The reference value 5.83 matches
+  the mean baseline of the published dataset (5.86); set `e0` to the trial's own
+  baseline when simulating a specific trial.
+* **Rofecoxib 12.5 mg/day.** The dataset and Figure S1 label the lowest rofecoxib
+  dose "12"; the model accepts 12 or 12.5.
+* **Extrapolated treatments.** Duloxetine 90 mg/day and lumiracoxib of
+  unreported dose each come from one trial with a single follow-up visit, so
+  their time course is borrowed from the rest of the network (Results, Step 1).
+* **Multivariate likelihoods** (compound symmetry, rho = 0.28; AR(1), rho =
+  0.50; Table 2) change the treatment effects only slightly (Figure S1) and are
+  shown for comparison only.
+* **Scale.** The output is on the 0-10 normalised WOMAC pain scale of the
+  published dataset (the 0-50 five-item total divided by 5), not the 0-50 scale
+  of `SCORE_WOMAC_PAIN`.
+
+# Errata
+
+The Europe PMC record of the article (PMID 31013000) lists no erratum or
+correction, and a search for a correction citing its DOI returned none (checked
+2027-01-02).
