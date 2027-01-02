@@ -1,0 +1,17 @@
+names:
+- prob_central_sleep_apnea
+role: Probability (0..1) that a patient's sleep apnea is predominantly central (CSA,
+  more than half of respiratory events central or mixed) rather than obstructive (OSA),
+  from a static logistic classification model on polysomnographic endotypic traits
+  measured on one sleep study.
+example_models:
+- MAlex_2026_sleepApnea_csa_mechanistic.R
+- MAlex_2026_sleepApnea_csa_final.R
+notes: A classification probability, not a measured central-event fraction or a central
+  apnea index. There is no drug or time axis; every input is a per-patient trait
+  covariate. The M Alex 2026 fits are inverse-probability weighted to a 1:1 CSA:OSA
+  balance, so the probability describes that prior; the published decision thresholds
+  are 0.42 (mechanistic) and 0.48 (final). Carries a placeholder additive residual
+  (source likelihood is Bernoulli).
+gloss: canonical probability of predominant central sleep apnea output
+section: Paper-specific PD-endpoint output states
