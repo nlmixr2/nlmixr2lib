@@ -1,0 +1,12 @@
+names:
+- k10
+type: bare-pk
+role: First-order elimination (urinary) rate constant leaving the central compartment
+  (1 / time). The bare micro-constant counterpart of `kel`, which is the `cl / vc`
+  derived form; `k10` is the directly estimated micro-constant used when the model
+  is parameterised in rate constants rather than clearances. Estimated on the linear
+  (non-log) scale so it can sit in a micro-constant set that also contains a
+  sign-unconstrained member such as a negative `k21`.
+example_models: Li_2017_crystalloid_sheep.R
+gloss: canonical bare central elimination (k10) rate constant
+section: Bare structural PK parameters
