@@ -100,7 +100,11 @@ test_that("a build that stops on errors caches the models that loaded cleanly", 
   .modeldbSpy$fileRow <- nlmixr2lib:::.modeldbFileRow
   testthat::local_mocked_bindings(.modeldbFileRow = .spyFileRow, .package = "nlmixr2lib")
   cachePath <- nlmixr2lib:::.modeldbCachePath(pkg, nlmixr2lib:::.modeldbGlobalSig(pkg))
-  expect_identical(dirname(cachePath), file.path(pkg, "data-raw"))
+  # dirname() writes forward slashes on Windows and the fixture path does not.
+  expect_identical(
+    normalizePath(dirname(cachePath), winslash = "/", mustWork = FALSE),
+    normalizePath(file.path(pkg, "data-raw"), winslash = "/", mustWork = FALSE)
+  )
 
   err <- tryCatch(suppressMessages(nlmixr2lib:::buildModelDb(workers = 1L)), error = identity)
   expect_s3_class(err, "error")

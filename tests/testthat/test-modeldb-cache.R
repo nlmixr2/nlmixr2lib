@@ -166,7 +166,11 @@ test_that("each global signature has its own cache file, and retired ones are pr
   expect_match(basename(pathA), "^modeldb-cache-[0-9a-f]{12}[.]rds$")
   expect_false(identical(pathA, pathB))
   expect_identical(nlmixr2lib:::.modeldbCachePath("pkgdir", sigA), pathA)
-  expect_identical(dirname(pathA), shared)
+  # dirname() writes forward slashes on Windows and tempfile() does not.
+  expect_identical(
+    normalizePath(dirname(pathA), winslash = "/"),
+    normalizePath(shared, winslash = "/")
+  )
 
   # Seven caches, written a second apart in name order; the newest six stay,
   # counting the one in use.
@@ -180,6 +184,14 @@ test_that("each global signature has its own cache file, and retired ones are pr
   expect_identical(basename(removed), basename(files[[1]]))
   expect_identical(sort(list.files(shared)), sort(c(basename(files[2:7]), "notes.txt")))
   expect_identical(nlmixr2lib:::.modeldbCachePrune(files[[7]], keep = 6L), character())
+
+  # The cache in use is recognised however its path is spelled, so it is not
+  # counted among the others: with six others present, the oldest goes.
+  writeLines("cache", files[[1]])
+  Sys.setFileTime(files[[1]], as.POSIXct("2026-01-01", tz = "UTC"))
+  respelled <- paste0(shared, "//", basename(files[[7]]))
+  expect_identical(basename(nlmixr2lib:::.modeldbCachePrune(respelled, keep = 6L)), basename(files[[1]]))
+  expect_identical(sort(list.files(shared)), sort(c(basename(files[2:7]), "notes.txt")))
 })
 
 test_that(".modeldbConventionSig covers every checker file and register", {
